@@ -1,0 +1,8 @@
+# Use this to test the app on a desktop Python environment before
+# building the APK with Buildozer (Buildozer reads its own package list
+# from buildozer.spec, not from this file).
+
+kivy==2.3.0
+requests>=2.31
+edge-tts>=6.1.0
+plyer>=2.1.0

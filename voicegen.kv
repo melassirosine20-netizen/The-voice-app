@@ -1,0 +1,252 @@
+#:kivy 2.3.0
+
+<RoundedButton@Button>:
+    background_normal: ""
+    background_down: ""
+    background_color: 0, 0, 0, 0
+    color: 1, 1, 1, 1
+    canvas.before:
+        Color:
+            rgba: (0.16, 0.49, 0.93, 1) if self.state == "normal" else (0.12, 0.38, 0.75, 1)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [14]
+
+<FlatIconButton@Button>:
+    background_normal: ""
+    background_down: ""
+    background_color: 0, 0, 0, 0
+    color: 0.16, 0.49, 0.93, 1
+    font_size: "14sp"
+
+<SectionLabel@Label>:
+    color: 0.55, 0.58, 0.63, 1
+    font_size: "13sp"
+    size_hint_y: None
+    height: "22dp"
+    halign: "left"
+    valign: "middle"
+    text_size: self.size
+
+<HistoryRow@BoxLayout>:
+    filename: ""
+    voice: ""
+    created_at: ""
+    characters: 0
+    orientation: "vertical"
+    size_hint_y: None
+    height: "64dp"
+    padding: ["12dp", "6dp"]
+    canvas.before:
+        Color:
+            rgba: 0.94, 0.95, 0.97, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [10]
+    Label:
+        text: root.filename
+        color: 0.1, 0.1, 0.12, 1
+        bold: True
+        halign: "left"
+        valign: "middle"
+        text_size: self.size
+        size_hint_y: 0.6
+    Label:
+        text: f"{root.voice}  |  {root.characters} chars  |  {root.created_at}"
+        color: 0.45, 0.48, 0.53, 1
+        font_size: "12sp"
+        halign: "left"
+        valign: "middle"
+        text_size: self.size
+        size_hint_y: 0.4
+
+ScreenManager:
+    MainScreen:
+    SettingsScreen:
+    HistoryScreen:
+
+<MainScreen>:
+    name: "main"
+    script_input: script_input
+    voice_spinner: voice_spinner
+    progress_bar: progress_bar
+    status_label: status_label
+    generate_btn: generate_btn
+
+    canvas.before:
+        Color:
+            rgba: 0.98, 0.98, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: ["16dp", "40dp", "16dp", "16dp"]
+        spacing: "10dp"
+
+        BoxLayout:
+            size_hint_y: None
+            height: "40dp"
+            Label:
+                text: "AI Voice-Over Generator"
+                color: 0.1, 0.1, 0.12, 1
+                font_size: "20sp"
+                bold: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+            FlatIconButton:
+                text: "History"
+                size_hint_x: None
+                width: "80dp"
+                on_release: root.manager.current = "history"
+            FlatIconButton:
+                text: "Settings"
+                size_hint_x: None
+                width: "84dp"
+                on_release: root.manager.current = "settings"
+
+        SectionLabel:
+            text: "Narration script"
+
+        TextInput:
+            id: script_input
+            hint_text: "Paste or type your narration script here..."
+            font_size: "15sp"
+            padding: ["10dp", "10dp"]
+            background_color: 1, 1, 1, 1
+
+        SectionLabel:
+            text: "Voice"
+
+        Spinner:
+            id: voice_spinner
+            size_hint_y: None
+            height: "44dp"
+            background_color: 1, 1, 1, 1
+            color: 0.1, 0.1, 0.12, 1
+
+        RoundedButton:
+            id: generate_btn
+            text: "Generate Voice-Over"
+            size_hint_y: None
+            height: "50dp"
+            font_size: "16sp"
+            bold: True
+            on_release: root.on_generate_pressed()
+
+        ProgressBar:
+            id: progress_bar
+            size_hint_y: None
+            height: "6dp"
+            max: 100
+            value: 0
+
+        Label:
+            id: status_label
+            text: "Ready."
+            color: 0.4, 0.43, 0.48, 1
+            font_size: "13sp"
+            size_hint_y: None
+            height: "36dp"
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
+
+<SettingsScreen>:
+    name: "settings"
+    api_key_input: api_key_input
+
+    canvas.before:
+        Color:
+            rgba: 0.98, 0.98, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: ["16dp", "40dp", "16dp", "16dp"]
+        spacing: "12dp"
+
+        BoxLayout:
+            size_hint_y: None
+            height: "40dp"
+            FlatIconButton:
+                text: "< Back"
+                size_hint_x: None
+                width: "80dp"
+                on_release: root.manager.current = "main"
+            Label:
+                text: "Settings"
+                color: 0.1, 0.1, 0.12, 1
+                font_size: "20sp"
+                bold: True
+
+        SectionLabel:
+            text: "Gemini API key"
+
+        TextInput:
+            id: api_key_input
+            hint_text: "Paste your Gemini API key"
+            password: True
+            multiline: False
+            size_hint_y: None
+            height: "44dp"
+            padding: ["10dp", "10dp"]
+
+        Label:
+            text: "Your key is stored only on this device."
+            color: 0.55, 0.58, 0.63, 1
+            font_size: "12sp"
+            size_hint_y: None
+            height: "20dp"
+
+        RoundedButton:
+            text: "Save"
+            size_hint_y: None
+            height: "46dp"
+            on_release: root.save_settings()
+
+        Widget:
+
+<HistoryScreen>:
+    name: "history"
+    history_list: history_list
+
+    canvas.before:
+        Color:
+            rgba: 0.98, 0.98, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: ["16dp", "40dp", "16dp", "16dp"]
+        spacing: "10dp"
+
+        BoxLayout:
+            size_hint_y: None
+            height: "40dp"
+            FlatIconButton:
+                text: "< Back"
+                size_hint_x: None
+                width: "80dp"
+                on_release: root.manager.current = "main"
+            Label:
+                text: "History"
+                color: 0.1, 0.1, 0.12, 1
+                font_size: "20sp"
+                bold: True
+
+        ScrollView:
+            BoxLayout:
+                id: history_list
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: "8dp"
